@@ -55,6 +55,10 @@ linux-app:
 linux-install:
     scripts/bundle-linux --install
 
+# Build the wasm logic the web app imports (web/src/wasm, docs/web-port.md §3)
+wasm:
+    npm --prefix web run wasm
+
 # Build the website, with its changelog page, into a directory
 website OUT="target/website":
     tools/build-website "$1"
