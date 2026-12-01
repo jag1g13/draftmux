@@ -1526,6 +1526,8 @@ dependencies = [
  "draftmux-core",
  "futures",
  "markup",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1553,6 +1555,8 @@ dependencies = [
  "chrono",
  "draftmux-storage",
  "markup",
+ "serde",
+ "serde_json",
  "similar",
  "tempfile",
 ]

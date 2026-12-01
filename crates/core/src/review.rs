@@ -11,6 +11,7 @@ use std::rc::Rc;
 use crate::decorations::{Decoration, decorations};
 use crate::diff::{self, Comparison, Hunk};
 use crate::history::{ChangeKey, EditLog};
+use serde::{Deserialize, Serialize};
 
 /// The draft compared with the text before an edit.
 pub struct Compared {
@@ -23,7 +24,7 @@ pub struct Compared {
 
 /// Which edit made a change: an agent edit, by its index in the history, or
 /// the user.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Origin {
     Edit(usize),
     User,

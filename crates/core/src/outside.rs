@@ -3,11 +3,12 @@
 //! to keep.
 
 use crate::session::Epoch;
+use serde::{Deserialize, Serialize};
 
 /// Asks the user whether to use the version on disk or keep their edits.
 /// Answered with [`Session::answer`](crate::session::Session::answer), which
 /// ignores the answer once it no longer applies.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Question {
     pub(crate) epoch: Epoch,
     pub(crate) id: String,
@@ -16,7 +17,7 @@ pub struct Question {
 }
 
 /// The user's answer to a [`Question`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Choice {
     /// Replace the editor's text with the file's.
     UseNew,

@@ -6,9 +6,10 @@
 use std::ops::Range;
 
 use crate::diff::{Comparison, Hunk};
+use serde::{Deserialize, Serialize};
 
 /// Which version of a comparison is shown.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Side {
     /// The old text, showing what was removed.
     Before,
@@ -16,7 +17,7 @@ pub enum Side {
     After,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DecorationKind {
     /// Text only the new version has.
     Inserted,
@@ -28,7 +29,7 @@ pub enum DecorationKind {
 }
 
 /// Part of one side's text that a change marks.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Decoration {
     pub side: Side,
     /// The change, by index in [`Comparison::hunks`].

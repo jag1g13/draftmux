@@ -7,6 +7,7 @@ use markup::Document;
 
 use crate::quote::{self, Quote};
 use crate::{Event, Message, Stop, ToolCall, ToolKind, ToolResult};
+use serde::{Deserialize, Serialize};
 
 /// Lines of tool output kept for the expanded row.
 const MAX_OUTPUT_LINES: usize = 400;
@@ -39,7 +40,7 @@ pub enum Item {
 }
 
 /// What a failure's Retry does.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Retry {
     /// Sends the prompt again.
     Prompt(String),
@@ -84,7 +85,7 @@ pub enum Target<'a> {
 }
 
 /// One line of an `edit` row's diff.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DiffLine {
     Context(String),
     Removed(String),
@@ -1039,5 +1040,32 @@ mod tests {
         transcript.history_failed("pi timed out");
         transcript.sent("go".into(), String::new());
         assert_eq!(transcript.retry_at(0), None);
+    }
+}
+
+#[cfg(test)]
+mod serde_tests {
+    use super::*;
+
+    /// What a failure row offers as its retry, and one line of an edit row's
+    /// diff, both of which the web chat renders from the same data.
+    #[test]
+    fn retries_and_diff_lines_round_trip() {
+        for retry in [Retry::Prompt("go".into()), Retry::History] {
+            assert_eq!(
+                serde_json::from_value::<Retry>(serde_json::to_value(&retry).unwrap()).unwrap(),
+                retry
+            );
+        }
+        for line in [
+            DiffLine::Context(" unchanged".into()),
+            DiffLine::Removed("-old".into()),
+            DiffLine::Added("+new".into()),
+        ] {
+            assert_eq!(
+                serde_json::from_value::<DiffLine>(serde_json::to_value(&line).unwrap()).unwrap(),
+                line
+            );
+        }
     }
 }

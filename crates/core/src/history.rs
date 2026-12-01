@@ -13,6 +13,7 @@ use chrono::{DateTime, Utc};
 use draftmux_storage::{Edit, History, Store};
 
 use crate::text::normalize_line_endings;
+use serde::{Deserialize, Serialize};
 
 /// The agent turn a draft's next edit belongs to: what the draft was when
 /// the user asked for it, and what they asked.
@@ -46,7 +47,7 @@ impl Turn {
 pub struct Turns(HashMap<String, Turn>);
 
 /// What [`Turns::agent_wrote`] did with a write.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Recorded {
     /// The write added nothing to the history: there is no turn, the turn
     /// was already recorded, the write changed nothing but line endings, or

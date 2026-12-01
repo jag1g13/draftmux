@@ -18,6 +18,7 @@ use std::time::Duration;
 
 use futures::future::BoxFuture;
 use futures::stream::BoxStream;
+use serde::{Deserialize, Serialize};
 
 /// One draft's agent. Its process starts on demand and stops once idle or
 /// when the agent is dropped.
@@ -78,7 +79,7 @@ pub trait Agent: Send + Sync {
 pub type Events = BoxStream<'static, Event>;
 
 /// What an agent supports beyond prompting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Capabilities {
     pub model_switching: bool,
     /// The thinking setting can be left to the backend, which picks one
@@ -87,7 +88,7 @@ pub struct Capabilities {
 }
 
 /// What the agent did with a prompt it accepted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Prompted {
     /// A run started, or will once the current one ends.
     Running,
@@ -96,14 +97,14 @@ pub enum Prompted {
     Handled,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Error {
     pub kind: ErrorKind,
     /// What went wrong, for the user.
     pub message: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ErrorKind {
     /// The agent was stopped before answering.
     Stopped,
@@ -119,7 +120,7 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {}
 
 /// The model and thinking setting the agent resolved for the conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct State {
     /// The model the conversation is set to; none when the backend picks
     /// it.
@@ -132,14 +133,14 @@ pub struct State {
     pub running: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Model {
     pub provider: String,
     pub id: String,
 }
 
 /// What the agent reports, in order.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Event {
     /// A new agent process is ready and resolved this state, or the
     /// running process reported a change to it.
@@ -209,7 +210,7 @@ pub enum Event {
 }
 
 /// Why an assistant message ended.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Stop {
     Completed,
     Aborted,
@@ -219,7 +220,7 @@ pub enum Stop {
 
 /// The conversation as the chat shows it: the Draftmux part, and how many
 /// messages of the source conversation came before it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct History {
     pub earlier: usize,
     pub messages: Vec<Message>,
@@ -229,7 +230,7 @@ pub struct History {
     pub context: Option<u64>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Message {
     User(String),
     Assistant {
@@ -245,14 +246,14 @@ pub enum Message {
     Compacted,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolCall {
     pub id: String,
     pub kind: ToolKind,
 }
 
 /// The tools the chat shows a row for, with the arguments it shows.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ToolKind {
     Bash { command: String },
     Read { path: String },
@@ -264,7 +265,7 @@ pub enum ToolKind {
     Other { name: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolResult {
     /// The result's text.
     pub output: String,
@@ -285,4 +286,116 @@ pub fn summary_message(summary: &str, transcript: &std::path::Path) -> String {
         transcript.display(),
         summary.trim()
     )
+}
+
+#[cfg(test)]
+mod serde_tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// The shapes the web protocol streams an agent's events as.
+    #[test]
+    fn every_event_round_trips() {
+        let events = [
+            Event::Ready(State {
+                model: Some(Model {
+                    provider: "anthropic".into(),
+                    id: "claude-sonnet".into(),
+                }),
+                thinking: Some("low".into()),
+                running: None,
+            }),
+            Event::RunStarted,
+            Event::RunSettled { aborted: false },
+            Event::Retrying {
+                attempt: 2,
+                max_attempts: 3,
+                error: "overloaded".into(),
+            },
+            Event::UserMessage("make it shorter".into()),
+            Event::AssistantStarted,
+            Event::AssistantBlock,
+            Event::AssistantText("sure".into()),
+            Event::AssistantEnded {
+                text: "sure".into(),
+                stop: Stop::Completed,
+            },
+            Event::ToolStarted(ToolCall {
+                id: "t1".into(),
+                kind: ToolKind::Edit {
+                    path: "draft.md".into(),
+                },
+            }),
+            Event::ToolOutput {
+                id: "t1".into(),
+                output: "reading".into(),
+            },
+            Event::ToolFinished {
+                id: "t1".into(),
+                result: ToolResult {
+                    output: "ok".into(),
+                    is_error: false,
+                    duration: Some(Duration::from_millis(20)),
+                    patch: Some("@@ -1 +1 @@".into()),
+                },
+                draft_write: true,
+            },
+            Event::Context(1200),
+            Event::CompactionStarted,
+            Event::CompactionEnded {
+                compacted: true,
+                tokens: Some(900),
+                error: None,
+            },
+            Event::Crashed {
+                error: "the process exited".into(),
+                failed_prompt: Some("go".into()),
+            },
+        ];
+        for event in events {
+            let json = serde_json::to_value(&event).unwrap();
+            assert_eq!(
+                serde_json::from_value::<Event>(json.clone()).unwrap(),
+                event
+            );
+        }
+        assert_eq!(
+            serde_json::to_value(Event::RunStarted).unwrap(),
+            json!("RunStarted")
+        );
+    }
+
+    #[test]
+    fn a_history_and_its_messages_round_trip() {
+        let history = History {
+            earlier: 4,
+            messages: vec![
+                Message::User("shorten it".into()),
+                Message::Assistant {
+                    text: "done".into(),
+                    tool_calls: vec![ToolCall {
+                        id: "t1".into(),
+                        kind: ToolKind::Ls { path: ".".into() },
+                    }],
+                    stop: Stop::Aborted,
+                },
+                Message::ToolResult {
+                    id: "t1".into(),
+                    result: ToolResult {
+                        output: "draft.md".into(),
+                        is_error: false,
+                        duration: None,
+                        patch: None,
+                    },
+                },
+                Message::Compacted,
+            ],
+            context: Some(2000),
+        };
+        assert_eq!(
+            serde_json::from_value::<History>(serde_json::to_value(&history).unwrap()).unwrap(),
+            history
+        );
+    }
 }
