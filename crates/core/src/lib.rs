@@ -7,8 +7,11 @@
 pub mod decorations;
 pub mod diff;
 pub mod drafts;
+pub mod find;
 pub mod history;
 pub mod outside;
+pub mod preview_work;
 pub mod review;
 pub mod session;
+pub mod source_map;
 pub mod text;

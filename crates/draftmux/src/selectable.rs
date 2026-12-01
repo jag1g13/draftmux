@@ -49,9 +49,9 @@ pub fn init(cx: &mut App) {
     ]);
 }
 
-/// A paragraph's place on its surface: the body it belongs to, such as a chat
-/// message, then its order in the body. Keys order paragraphs as they read.
-pub type Key = (usize, usize);
+/// The paragraph vocabulary the rendered surfaces share with the source map
+/// that maps their selections back to the draft.
+pub use draftmux_core::source_map::{Key, Pos};
 
 /// Ranges to tint, when their tint started fading and its colour.
 type Flash = (Vec<(Pos, Pos)>, Instant, Hsla);
@@ -59,13 +59,6 @@ type Flash = (Vec<(Pos, Pos)>, Instant, Hsla);
 /// Paragraph text collected while constructing a virtualized body, including
 /// paragraphs whose elements will not be laid out or painted.
 pub type TextRegistry = Rc<RefCell<BTreeMap<Key, SharedString>>>;
-
-/// A byte offset in a paragraph's text.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Pos {
-    pub key: Key,
-    pub offset: usize,
-}
 
 /// What marks an [`InlineText`](crate::inline_text::InlineText) selectable:
 /// the surface's selection, the paragraph's key and the highlight colour.

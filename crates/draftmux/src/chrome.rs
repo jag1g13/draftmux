@@ -8,7 +8,6 @@
 
 mod find;
 mod preview;
-mod preview_work;
 mod review;
 mod sidebar;
 mod skeleton;
@@ -53,9 +52,10 @@ use crate::selectable::{
     Pos, Scroller, SelectionChanged, SelectionStarted, TextSelection, TextsChanged,
 };
 use crate::selection_popover::{SelectionPopover, SelectionPopoverEvent};
-use crate::source_map::SourceMap;
 use crate::theme::{self, Palette};
 use crate::update::{self, Updater};
+use draftmux_core::preview_work;
+use draftmux_core::source_map::SourceMap;
 
 actions!(
     chrome,

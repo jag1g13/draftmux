@@ -46,7 +46,6 @@ mod show;
 mod single_window;
 mod skill;
 mod source;
-mod source_map;
 mod theme;
 mod tooltip;
 mod update;
