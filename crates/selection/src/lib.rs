@@ -40,14 +40,22 @@ use draftmux_pi_rpc::ThinkingLevel;
 use draftmux_storage::{Backend as DraftBackend, Meta, Target};
 use serde::Deserialize;
 
-use crate::process;
+use draftmux_process::Spawned;
 
 #[cfg(test)]
 mod cache_tests;
 mod stream;
 
-pub(crate) use stream::Agent;
+pub use stream::Agent;
 use stream::{Format, Stream};
+
+/// The app log's timestamp, so a selection call's line lines up with the
+/// lines around it in `draftmux.log`.
+fn timestamp() -> String {
+    chrono::Local::now()
+        .format("%Y-%m-%d %H:%M:%S%.3f%:z")
+        .to_string()
+}
 
 /// A selection call waits for a full model turn over the whole session.
 const TIMEOUT: Duration = Duration::from_secs(120);
@@ -221,7 +229,7 @@ pub struct Warm {
     key: String,
     agent: Agent,
     // Dropped before `temp`, so the agent has exited when it goes.
-    process: process::Spawned,
+    process: Spawned,
     temp: tempfile::TempDir,
     started: Instant,
 }
@@ -265,7 +273,7 @@ impl Warm {
                 env,
                 session,
             } => {
-                crate::chat::check_claude(&program, &env)?;
+                draftmux_claude_rpc::check_supported(&program, &env)?;
                 let command = oneshot(program, cwd, env, session, config).command(temp.path())?;
                 (Agent::Claude, command)
             }
@@ -273,7 +281,7 @@ impl Warm {
         Ok(Self {
             key,
             agent,
-            process: process::Spawned::spawn(agent.name(), command, true)?,
+            process: Spawned::spawn(agent.name(), command, true)?,
             temp,
             started: Instant::now(),
         })
@@ -430,7 +438,7 @@ fn run_with_usage(
     drop(temp);
     eprintln!(
         "{} draftmux: selection call on {} {} ({}); thinking blocks {}{}",
-        crate::diagnostics::timestamp(),
+        timestamp(),
         agent.name(),
         timings(sent, reused, stream.timings(), &output),
         settings(agent, config),
@@ -550,7 +558,7 @@ const CURSOR: &str = "<<<CURSOR>>>";
 /// What the draft is written in. `pi-extension/draftmux.ts` describes the
 /// targets with the same text, and Claude drafts get it as their target
 /// platform.
-pub(crate) fn syntax(target: Target) -> &'static str {
+pub fn syntax(target: Target) -> &'static str {
     match target {
         Target::Github => {
             "GitHub-flavored Markdown, rendered as in a GitHub comment: every line break inside a paragraph shows, so keep each paragraph on one line rather than wrapping it"

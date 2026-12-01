@@ -83,11 +83,11 @@ use crate::assets::{COMMENT_ICON, SEND_ICON};
 use crate::markup_view::{self, MarkupStyle};
 use crate::resources;
 use crate::selectable::{SelectionStarted, TextSelection, TrackedClicked};
-use crate::selection::{
-    self, Action as SelectionAction, Agent, Backend as SelectionBackend, Request, SelectionConfig,
-    Warm,
-};
 use crate::theme::{self, Palette};
+use draftmux_selection as selection;
+use draftmux_selection::{
+    Action as SelectionAction, Agent, Backend as SelectionBackend, Request, SelectionConfig, Warm,
+};
 
 actions!(
     selection_popover,

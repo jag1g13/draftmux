@@ -21,7 +21,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::ffi::OsString;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -79,8 +78,6 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(2 * 60);
 /// descriptor.
 type Records = futures::channel::mpsc::UnboundedReceiver<Record>;
 
-/// How long `claude --version` gets to answer.
-const VERSION_TIMEOUT: Duration = Duration::from_secs(15);
 /// A Claude draft's process: how long claude gets to answer a control
 /// request, and the longest line it may print.
 const CLAUDE_CONFIG: draftmux_claude_rpc::Config = draftmux_claude_rpc::Config {
@@ -2740,37 +2737,8 @@ fn pi_agent(
 /// Blocks while it runs claude.
 pub(crate) fn claude_program(env: &ShellEnv) -> Result<PathBuf, String> {
     let program = env.claude().map_err(|err| err.to_string())?.to_path_buf();
-    check_claude(&program, env.vars())?;
+    draftmux_claude_rpc::check_supported(&program, env.vars())?;
     Ok(program)
-}
-
-/// Fails unless `program`'s Claude Code version is supported. Blocks while
-/// it runs claude with `env`'s allowlisted variables. Only a supported
-/// version is remembered, so a failed check is tried again next time.
-pub(crate) fn check_claude(program: &Path, env: &[(OsString, OsString)]) -> Result<(), String> {
-    static SUPPORTED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
-    if !SUPPORTED
-        .lock()
-        .unwrap()
-        .iter()
-        .any(|known| known == program)
-    {
-        let version = claude_version(program, env)?;
-        eprintln!("draftmux: Claude Code {version} at {}", program.display());
-        SUPPORTED.lock().unwrap().push(program.to_owned());
-    }
-    Ok(())
-}
-
-/// `program`'s Claude Code version when it is supported, else a message for
-/// the user. Blocks while it runs claude with `env`'s allowlisted variables.
-pub(crate) fn claude_version(
-    program: &Path,
-    env: &[(OsString, OsString)],
-) -> Result<String, String> {
-    let command = draftmux_claude_rpc::version_command(program, env);
-    let output = crate::process::run("Claude Code", command, None, VERSION_TIMEOUT, None)?;
-    draftmux_claude_rpc::check_version(program, &output)
 }
 
 /// `draft`'s Claude Code session, from its descriptor.
@@ -2834,7 +2802,7 @@ fn target_syntax(draft: &Draft) -> impl Fn() -> Option<String> + std::marker::Se
         if let Some(Ok(loaded)) = store.as_ref().map(|store| store.load(&id)) {
             *last = loaded.meta.target;
         }
-        Some(crate::selection::syntax(*last).to_owned())
+        Some(draftmux_selection::syntax(*last).to_owned())
     }
 }
 

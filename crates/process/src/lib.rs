@@ -2,6 +2,10 @@
 //! everything it started can be ended together: a process group on Unix, a
 //! job object on Windows.
 
+mod runner;
+
+pub use runner::{Spawned, run, run_streaming};
+
 use std::io;
 use std::process::{Child, Command};
 

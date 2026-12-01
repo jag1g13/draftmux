@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use draftmux_process::Group;
+use crate::{Group, spawn};
 
 /// How often a run checks its cancel flag.
 const CANCEL_POLL: Duration = Duration::from_millis(50);
@@ -68,8 +68,8 @@ impl Spawned {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         // Its own group, so a timeout kills its children too.
-        let (mut child, group) = draftmux_process::spawn(&mut command)
-            .map_err(|err| format!("Couldn't run {name}: {err}"))?;
+        let (mut child, group) =
+            spawn(&mut command).map_err(|err| format!("Couldn't run {name}: {err}"))?;
         // Each pipe on its own thread, so a full pipe never blocks the
         // others. Readers send chunks as they arrive, so what was written
         // before a timeout is kept even if the pipe stays open.

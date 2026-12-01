@@ -17,6 +17,7 @@ draftmux-core = { path = "../core" }
 draftmux-pi-profiles = { path = "../pi-profiles" }
 draftmux-pi-rpc = { path = "../pi-rpc" }
 draftmux-process = { path = "../process" }
+draftmux-selection = { path = "../selection" }
 draftmux-settings = { path = "../settings" }
 draftmux-storage = { path = "../storage" }
 dunce = "1.0.5"
