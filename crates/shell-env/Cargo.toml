@@ -6,8 +6,13 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
-futures = "0.3"
-gpui.workspace = true
+futures = { version = "0.3", optional = true }
+gpui = { workspace = true, optional = true }
+
+[features]
+# The gpui global the desktop app reads the capture through. Without it the
+# crate is just the capture and the tool lookup, which the server uses.
+gpui = ["dep:futures", "dep:gpui"]
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

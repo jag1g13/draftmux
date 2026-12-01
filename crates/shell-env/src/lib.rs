@@ -2,8 +2,9 @@
 //!
 //! Apps launched from Finder or the Dock inherit launchd's minimal `PATH` and
 //! none of the variables exported in shell profiles, such as provider API
-//! keys. [`init`] captures the login shell's environment once at startup and
-//! resolves `pi` and `claude` against it. Commands are spawned through
+//! keys. The desktop starts `init` with the `gpui` feature to capture the login
+//! shell's environment once at startup; anything else calls
+//! [`ShellEnv::capture`] directly. Commands are spawned through
 //! [`ShellEnv::command`] so they see that environment.
 //!
 //! Windows apps inherit the user's environment from the process that starts
@@ -19,11 +20,16 @@ use std::ffi::{OsStr, OsString};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[cfg(feature = "gpui")]
 use std::sync::Arc;
+#[cfg(feature = "gpui")]
 use std::time::Instant;
 
+#[cfg(feature = "gpui")]
 use futures::FutureExt;
+#[cfg(feature = "gpui")]
 use futures::future::Shared;
+#[cfg(feature = "gpui")]
 use gpui::{App, Global, Task};
 
 #[cfg(unix)]
@@ -177,11 +183,13 @@ impl ShellEnv {
     }
 
     /// The captured environment, or `None` until capture has finished.
+    #[cfg(feature = "gpui")]
     pub fn global(cx: &App) -> Option<Arc<ShellEnv>> {
         cx.try_global::<GlobalShellEnv>()?.0.peek().cloned()
     }
 
     /// Resolves to the captured environment once capture finishes.
+    #[cfg(feature = "gpui")]
     pub fn ready(cx: &App) -> impl Future<Output = Arc<ShellEnv>> + use<> {
         cx.global::<GlobalShellEnv>().0.clone()
     }
@@ -202,12 +210,15 @@ impl fmt::Debug for ShellEnv {
     }
 }
 
+#[cfg(feature = "gpui")]
 struct GlobalShellEnv(Shared<Task<Arc<ShellEnv>>>);
 
+#[cfg(feature = "gpui")]
 impl Global for GlobalShellEnv {}
 
 /// Starts capturing the login-shell environment in the background. Views
 /// that read [`ShellEnv::global`] while rendering are redrawn when it's ready.
+#[cfg(feature = "gpui")]
 pub fn init(cx: &mut App) {
     let capture = cx
         .background_executor()
@@ -226,6 +237,7 @@ pub fn init(cx: &mut App) {
     .detach();
 }
 
+#[cfg(feature = "gpui")]
 fn log_summary(env: &ShellEnv, started: Instant) {
     let source = match &env.capture_error {
         None => "login shell".to_string(),
