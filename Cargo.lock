@@ -1491,6 +1491,7 @@ dependencies = [
  "draftmux-pi-profiles",
  "draftmux-pi-rpc",
  "draftmux-process",
+ "draftmux-selection",
  "draftmux-settings",
  "draftmux-storage",
  "dunce",
@@ -1586,7 +1587,25 @@ name = "draftmux-process"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "tempfile",
  "windows-sys",
+]
+
+[[package]]
+name = "draftmux-selection"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "draftmux-claude-rpc",
+ "draftmux-pi-rpc",
+ "draftmux-process",
+ "draftmux-settings",
+ "draftmux-storage",
+ "futures",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "uuid",
 ]
 
 [[package]]

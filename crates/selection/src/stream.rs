@@ -9,7 +9,7 @@ use serde_json::Value;
 const MAX_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) enum Agent {
+pub enum Agent {
     #[default]
     Pi,
     Claude,

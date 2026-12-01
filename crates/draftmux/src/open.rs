@@ -138,7 +138,7 @@ pub fn main(args: Args) -> Result<u8> {
 pub(crate) fn claude_available() -> Result<(), String> {
     let env = shell_env::ShellEnv::capture();
     let program = env.claude().map_err(|err| err.to_string())?;
-    crate::chat::claude_version(program, env.vars()).map(drop)
+    draftmux_claude_rpc::version(program, env.vars()).map(drop)
 }
 
 /// Draftmux's settings, or the defaults with a warning when they can't be

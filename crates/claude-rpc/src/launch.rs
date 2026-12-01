@@ -3,6 +3,8 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
+use std::time::Duration;
 
 use serde_json::{Map, Value};
 
@@ -60,6 +62,36 @@ pub(crate) fn clean_command(program: &Path, env: &[(OsString, OsString)]) -> Com
     let mut command = Command::new(program);
     command.env_clear().envs(allowed(env).map(|(k, v)| (k, v)));
     command
+}
+
+/// How long a version check waits for `claude --version`.
+const VERSION_TIMEOUT: Duration = Duration::from_secs(15);
+
+/// Fails unless the `claude` at `program` is a supported version. Blocks while
+/// it runs claude with `env`'s allowlisted variables. Only a supported version
+/// is remembered, so a failed check is tried again next time.
+pub fn check_supported(program: &Path, env: &[(OsString, OsString)]) -> Result<(), String> {
+    static SUPPORTED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+    if !SUPPORTED
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|known| known == program)
+    {
+        let version = version(program, env)?;
+        eprintln!("draftmux: Claude Code {version} at {}", program.display());
+        SUPPORTED.lock().unwrap().push(program.to_owned());
+    }
+    Ok(())
+}
+
+/// The Claude Code version at `program` when this crate supports it, else a
+/// message for the user. Blocks while it runs claude with `env`'s allowlisted
+/// variables.
+pub fn version(program: &Path, env: &[(OsString, OsString)]) -> Result<String, String> {
+    let command = version_command(program, env);
+    let output = draftmux_process::run("Claude Code", command, None, VERSION_TIMEOUT, None)?;
+    check_version(program, &output)
 }
 
 /// The version `program` printed for `--version` when this crate supports
