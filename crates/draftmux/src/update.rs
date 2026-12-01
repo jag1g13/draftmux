@@ -294,7 +294,7 @@ impl Updater {
                         // gpui would restart the binary the kernel now
                         // reports as deleted; its path holds the new one.
                         #[cfg(target_os = "linux")]
-                        if let Ok(exe) = crate::resources::exe() {
+                        if let Ok(exe) = draftmux_handoff::resources::exe() {
                             cx.set_restart_path(exe);
                         }
                         this.status = Status::Ready(ready);

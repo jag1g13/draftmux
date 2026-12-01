@@ -1,7 +1,6 @@
 mod about_window;
 mod app_settings;
 mod assets;
-mod blank;
 mod block_cache;
 mod bounce;
 #[cfg(feature = "capture")]
@@ -34,9 +33,7 @@ mod performance;
 #[cfg_attr(not(target_os = "macos"), path = "platform_linux.rs")]
 mod platform;
 mod profiles;
-mod resources;
 mod restore;
-mod sample;
 mod save;
 mod scrollbar;
 mod selectable;
@@ -45,17 +42,16 @@ mod settings_window;
 mod show;
 mod single_window;
 mod skill;
-mod source;
 mod theme;
 mod tooltip;
 mod update;
 
-use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result};
 use clap::{CommandFactory, Parser, Subcommand};
+use draftmux_handoff as handoff;
 use draftmux_storage::Store;
 
 use gpui::{
@@ -77,13 +73,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    Open(open::Args),
-    Show(show::Args),
-    Save(save::Args),
-    List(list::Args),
+    Open(handoff::open::Args),
+    Show(handoff::show::Args),
+    Save(handoff::save::Args),
+    List(handoff::list::Args),
     Focus(focus::Args),
-    Restore(restore::Args),
-    Skill(skill::Args),
+    Restore(handoff::restore::Args),
+    Skill(handoff::skill::Args),
     /// Run the app in this process.
     #[command(hide = true)]
     App,
@@ -121,15 +117,6 @@ fn main() -> ExitCode {
             eprintln!("draftmux: {err:#}");
             ExitCode::FAILURE
         }
-    }
-}
-
-/// Writes `bytes` to `out`. A reader that stops early, as with `| head`,
-/// isn't a failure.
-fn write_output(out: &mut impl Write, bytes: &[u8]) -> Result<()> {
-    match out.write_all(bytes).and_then(|()| out.flush()) {
-        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
-        result => result.context("writing to stdout"),
     }
 }
 

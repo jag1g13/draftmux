@@ -33,7 +33,7 @@ use windows_sys::Win32::{
 
 use crate::chrome::Chrome;
 use crate::diagnostics;
-use crate::resources;
+use draftmux_handoff::resources;
 
 const SOCKET: &str = "draftmux.sock";
 const LOCK: &str = "draftmux.lock";
