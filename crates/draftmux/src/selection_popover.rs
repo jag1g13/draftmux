@@ -81,9 +81,9 @@ use shell_env::ShellEnv;
 use crate::app_settings::AppSettings;
 use crate::assets::{COMMENT_ICON, SEND_ICON};
 use crate::markup_view::{self, MarkupStyle};
-use crate::resources;
 use crate::selectable::{SelectionStarted, TextSelection, TrackedClicked};
 use crate::theme::{self, Palette};
+use draftmux_handoff::resources;
 use draftmux_selection as selection;
 use draftmux_selection::{
     Action as SelectionAction, Agent, Backend as SelectionBackend, Request, SelectionConfig, Warm,
@@ -1480,7 +1480,7 @@ impl SelectionPopover {
             Backend::Claude(claude) => SelectionBackend::Claude {
                 program: env.claude().map_err(|err| err.to_string())?.to_path_buf(),
                 env: env.vars().to_vec(),
-                session: crate::chat::draft_session(draft, claude),
+                session: draftmux_handoff::agent::draft_session(draft, claude),
             },
         };
         Ok((backend, meta.cwd.clone(), config))

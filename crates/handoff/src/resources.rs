@@ -1,5 +1,5 @@
-//! Files the app ships beside its binary: in `Draftmux.app/Contents/Resources`
-//! on macOS or `share/draftmux` beside the `bin` directory of a Linux or
+//! Files Draftmux ships beside its binary: `Draftmux.app/Contents/Resources`
+//! on macOS, or `share/draftmux` beside the `bin` directory of a Linux or
 //! Windows app tree.
 //! Development binaries use the repository. Installed binaries never fall
 //! back to build-machine resources.
@@ -46,7 +46,7 @@ pub fn bundle(exe: &Path) -> Option<&Path> {
         .then_some(app)
 }
 
-/// The pi extension passed with `-e` to every pi process the app starts.
+/// The pi extension passed with `-e` to every pi process Draftmux starts.
 pub fn pi_extension() -> Result<PathBuf> {
     pi_extension_for(&exe()?)
 }

@@ -1,4 +1,4 @@
-//! The sample draft: a normal draft that explains the app, created on the
+//! The sample draft: a normal draft that explains Draftmux, created on the
 //! first launch and on request from the empty drafts list. It has no source
 //! session, so its pi session starts empty.
 

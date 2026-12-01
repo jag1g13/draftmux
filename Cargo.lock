@@ -1535,11 +1535,11 @@ dependencies = [
  "block2 0.6.2",
  "chrono",
  "clap",
- "claude-convert",
  "comrak",
  "draftmux-agent",
  "draftmux-claude-rpc",
  "draftmux-core",
+ "draftmux-handoff",
  "draftmux-pi-profiles",
  "draftmux-pi-rpc",
  "draftmux-process",
@@ -1611,6 +1611,32 @@ dependencies = [
  "serde_json",
  "similar",
  "tempfile",
+]
+
+[[package]]
+name = "draftmux-handoff"
+version = "0.8.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "claude-convert",
+ "draftmux-agent",
+ "draftmux-claude-rpc",
+ "draftmux-core",
+ "draftmux-pi-profiles",
+ "draftmux-pi-rpc",
+ "draftmux-selection",
+ "draftmux-settings",
+ "draftmux-storage",
+ "dunce",
+ "futures",
+ "markup",
+ "serde",
+ "serde_json",
+ "shell-env",
+ "tempfile",
+ "uuid",
 ]
 
 [[package]]

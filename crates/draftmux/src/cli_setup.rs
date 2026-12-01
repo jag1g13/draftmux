@@ -18,7 +18,7 @@ use std::process::Command;
 use gpui::{AnyWindowHandle, App, AppContext as _, AsyncApp, PromptButton, PromptLevel};
 use shell_env::ShellEnv;
 
-use crate::resources;
+use draftmux_handoff::resources;
 
 gpui::actions!(draftmux, [InstallCommandLineTool]);
 

@@ -26,6 +26,7 @@ use chrono::Utc;
 use draftmux_core::history::Recorded;
 use draftmux_core::outside::{Choice, Question};
 use draftmux_core::session::{Effect, Outcome, Session};
+use draftmux_handoff::edit;
 use draftmux_storage::{FileSave, Store, Target};
 use editor::{Editor, EditorEvent, Redo, Undo};
 use gpui::{
@@ -42,7 +43,6 @@ use crate::assets::{CHEVRON_ICON, EDITOR_PANE_ICON, PREVIEW_ICON};
 use crate::chat::{Chat, ChatEvent};
 use crate::copy::{self, Copy};
 use crate::drafts::{self, tilde};
-use crate::edit;
 use crate::file_watch;
 use crate::format::{Format, Formatter, Wrap};
 use crate::markup_view;
@@ -773,7 +773,7 @@ impl Chrome {
             // Runs claude, so off the UI thread.
             let claude = cx
                 .background_executor()
-                .spawn(async move { crate::chat::claude_program(&env).map(drop) })
+                .spawn(async move { draftmux_handoff::agent::claude_program(&env).map(drop) })
                 .await;
             this.update_in(cx, |this, window, cx| this.create_blank(claude, window, cx))
                 .ok();
@@ -1128,10 +1128,9 @@ impl Chrome {
                 self.apply(outcome, None, cx);
             }
             ChatEvent::Recorded { id, record } => {
-                let recorded = self
-                    .session
-                    .drafts_mut()
-                    .update_backend(id, |backend| crate::chat::record(backend, record));
+                let recorded = self.session.drafts_mut().update_backend(id, |backend| {
+                    draftmux_handoff::agent::record(backend, record)
+                });
                 if let Err(err) = recorded {
                     eprintln!("draftmux: recording draft {id}'s Claude Code session: {err:#}");
                 }

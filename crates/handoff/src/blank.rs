@@ -1,7 +1,7 @@
-//! A blank draft started in the app, to write from scratch. It has no source
-//! session or file: its agent starts empty in the home directory, on the
-//! agent `draftmux <FILE>` would choose, and the draft is deleted if it is
-//! left empty.
+//! A blank draft, started from the drafts list to write from scratch. It has
+//! no source session or file: its agent starts empty in the home directory,
+//! on the agent `draftmux <FILE>` would choose, and the draft is deleted if
+//! it is left empty.
 
 use anyhow::Result;
 use draftmux_settings::Settings;

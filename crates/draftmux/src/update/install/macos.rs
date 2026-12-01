@@ -25,8 +25,8 @@ pub struct Installation {
 /// Whether this copy can update itself: a Developer ID signed bundle in a
 /// folder the user can write to.
 pub fn installation() -> Result<Installation, Ineligible> {
-    let exe = crate::resources::exe().map_err(|_| Ineligible::Development)?;
-    let app = crate::resources::bundle(&exe)
+    let exe = draftmux_handoff::resources::exe().map_err(|_| Ineligible::Development)?;
+    let app = draftmux_handoff::resources::bundle(&exe)
         .ok_or(Ineligible::Development)?
         .to_owned();
     let team = signing_team(&app).ok_or(Ineligible::Development)?;

@@ -8,8 +8,8 @@ use draftmux_settings::Settings;
 
 pub use draftmux_core::drafts::*;
 
-use crate::edit::Env;
-use crate::{blank, sample};
+use draftmux_handoff::edit::Env;
+use draftmux_handoff::{blank, sample};
 
 /// Creates a blank draft and returns its id.
 pub fn create_blank(drafts: &mut Drafts, settings: &Settings, env: &Env) -> Result<String> {

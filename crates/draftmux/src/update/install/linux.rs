@@ -11,8 +11,8 @@ use std::process::Command;
 use anyhow::{Context, Result, bail};
 
 use super::run;
-use crate::resources::{RELEASE_MARKER, TREE_MARKER};
 use crate::update::{Ineligible, Release};
+use draftmux_handoff::resources::{RELEASE_MARKER, TREE_MARKER};
 
 pub const TAR: &str = "tar";
 pub const ARCHIVE_ROOT: &str = "draftmux-linux";
@@ -26,8 +26,8 @@ pub struct Installation {
 /// Whether this copy can update itself: a release tree in a folder the user
 /// can write to.
 pub fn installation() -> Result<Installation, Ineligible> {
-    let exe = crate::resources::exe().map_err(|_| Ineligible::Development)?;
-    let root = crate::resources::release_root(&exe)
+    let exe = draftmux_handoff::resources::exe().map_err(|_| Ineligible::Development)?;
+    let root = draftmux_handoff::resources::release_root(&exe)
         .ok_or(Ineligible::Development)?
         .to_owned();
     let dir = root.parent().ok_or(Ineligible::Development)?;
