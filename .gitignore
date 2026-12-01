@@ -8,3 +8,4 @@
 /web/node_modules/
 /web/dist/
 /crates/web-logic/pkg/
+/web/src/wasm/

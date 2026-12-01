@@ -31,7 +31,7 @@ jobs:
 
   web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
@@ -42,7 +42,15 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
+      # The readable failure for a gpui-bearing crate creeping into the wasm
+      # graph; `npm run wasm` would also stop it, with a linker error.
+      - name: Check the wasm logic for its target
+        working-directory: .
+        run: cargo check --locked -p draftmux-web-logic --target wasm32-unknown-unknown
+      - run: npm run wasm
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
