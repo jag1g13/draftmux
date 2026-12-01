@@ -27,6 +27,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Epoch(u64);
 
+impl Epoch {
+    /// The number this epoch is known by outside the process, which is what
+    /// the web protocol carries.
+    pub fn value(&self) -> u64 {
+        self.0
+    }
+}
+
 /// What the app does after a call.
 #[derive(Debug, Default)]
 pub struct Outcome {

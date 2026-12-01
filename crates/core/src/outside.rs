@@ -16,6 +16,24 @@ pub struct Question {
     pub(crate) disk: String,
 }
 
+impl Question {
+    /// The selection the question belongs to, which an answer is checked
+    /// against.
+    pub fn epoch(&self) -> Epoch {
+        self.epoch
+    }
+
+    /// What an answer names to refer to this question.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// The file's text when the question was asked.
+    pub fn disk(&self) -> &str {
+        &self.disk
+    }
+}
+
 /// The user's answer to a [`Question`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Choice {
