@@ -1,0 +1,56 @@
+/* The shell. Colours and metrics come from the desktop theme in A2.1; these
+   are the neutral defaults it will replace. */
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --muted: #6b6b6b;
+  --line: #e2e2e2;
+  --bg-sidebar: #f6f6f6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16161a;
+    --fg: #ececec;
+    --muted: #9a9aa2;
+    --line: #2c2c33;
+    --bg-sidebar: #1d1d22;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg);
+  font: 14px/1.5 system-ui, sans-serif;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) minmax(0, 1fr);
+  height: 100vh;
+}
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--bg-sidebar);
+  padding: 0.75rem;
+  overflow: auto;
+}
+.sidebar h1 {
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+.editor,
+.preview {
+  overflow: auto;
+  padding: 0.75rem 1rem;
+}
+.editor {
+  border-right: 1px solid var(--line);
+  font-family: var(--mono);
+  white-space: pre-wrap;
+}
+.muted {
+  color: var(--muted);
+}
