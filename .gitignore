@@ -3,3 +3,8 @@
 
 # Renders and stills from scenecast
 /website/demo/out/
+
+# Web port: built assets, never committed (docs/web-port.md)
+/web/node_modules/
+/web/dist/
+/crates/web-logic/pkg/
