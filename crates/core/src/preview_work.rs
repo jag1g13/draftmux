@@ -4,14 +4,14 @@ use std::ops::Range;
 
 use draftmux_storage::Target;
 
-pub(super) struct Request {
+pub struct Request {
     pub revision: u64,
     pub target: Target,
     pub text: String,
 }
 
 #[derive(Default)]
-pub(super) struct Work {
+pub struct Work {
     revision: u64,
     running: bool,
     next: Option<Request>,
@@ -51,7 +51,7 @@ impl Work {
 /// Maps a selection from the displayed source to current text only when it lies
 /// outside the changed region. Offsets inside changed text must not target an
 /// unrelated editor selection while a newer preview is being prepared.
-pub(super) fn unchanged_range(old: &str, new: &str, range: Range<usize>) -> Option<Range<usize>> {
+pub fn unchanged_range(old: &str, new: &str, range: Range<usize>) -> Option<Range<usize>> {
     let prefix = old
         .bytes()
         .zip(new.bytes())

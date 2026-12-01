@@ -13,7 +13,16 @@ use std::time::Duration;
 
 use similar::{Algorithm, DiffOp, TextDiff};
 
-use crate::selectable::{Key, Pos};
+/// A paragraph's place on its surface: the body it belongs to, such as a chat
+/// message, then its order in the body. Keys order paragraphs as they read.
+pub type Key = (usize, usize);
+
+/// A byte offset in a paragraph's text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Pos {
+    pub key: Key,
+    pub offset: usize,
+}
 
 /// How long the diff may run before it settles for a coarser alignment.
 const DIFF_TIMEOUT: Duration = Duration::from_millis(100);
