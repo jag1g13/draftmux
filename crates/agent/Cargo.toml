@@ -6,5 +6,6 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
+draftmux-core = { path = "../core" }
 futures = "0.3"
 markup = { path = "../markup" }

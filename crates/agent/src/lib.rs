@@ -9,6 +9,7 @@
 //! The crate doesn't depend on gpui: requests return futures and events
 //! arrive as a stream, both usable from gpui's executors.
 
+pub mod edit_changes;
 pub mod quote;
 pub mod transcript;
 
