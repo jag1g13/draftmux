@@ -4,12 +4,13 @@
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
+use serde::{Deserialize, Serialize};
 use similar::{Algorithm, DiffOp, capture_diff_deadline};
 
 /// How long each diff may run before it settles for a coarser answer.
 const DIFF_TIMEOUT: Duration = Duration::from_millis(50);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
     Equal,
     Delete,
@@ -17,7 +18,7 @@ pub enum Kind {
 }
 
 /// A run of text the two versions share, or that only one of them has.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Op {
     pub kind: Kind,
     pub text: String,
@@ -27,7 +28,7 @@ pub struct Op {
 
 /// One change: neighbouring deletions and insertions, with where they sit
 /// in each version.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hunk {
     /// Byte range in the old text.
     pub old: Range<usize>,
@@ -49,7 +50,7 @@ impl Hunk {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Comparison {
     pub ops: Vec<Op>,
     pub hunks: Vec<Hunk>,

@@ -9,3 +9,7 @@ license.workspace = true
 draftmux-core = { path = "../core" }
 futures = "0.3"
 markup = { path = "../markup" }
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"

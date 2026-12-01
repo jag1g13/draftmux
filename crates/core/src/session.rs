@@ -19,11 +19,12 @@ use crate::drafts::Drafts;
 use crate::history::{EditLog, Recorded, Turns};
 use crate::outside::{Choice, Question};
 use crate::review::ReviewState;
+use serde::{Deserialize, Serialize};
 
 /// Identifies one stay on a selection. A new one starts on every select and
 /// deselect, so a load or timer meant for an earlier one is told apart even
 /// when the same draft is selected again.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Epoch(u64);
 
 /// What the app does after a call.
@@ -35,7 +36,7 @@ pub struct Outcome {
     pub deadline: Option<Instant>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Effect {
     /// Show `text` in the editor, then report what it holds with
     /// [`Session::loaded`].
@@ -731,5 +732,65 @@ impl Session {
             effects: Vec::new(),
             deadline: self.drafts.deadline(),
         }
+    }
+}
+
+#[cfg(test)]
+mod serde_tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::outside::{Choice, Question};
+
+    /// The shapes the web protocol sends an `Outcome`'s effects as. They stay
+    /// tagged by variant name, so a client switches on `type`.
+    #[test]
+    fn every_effect_round_trips() {
+        let effects = [
+            Effect::LoadText {
+                epoch: Epoch(1),
+                text: "a".into(),
+            },
+            Effect::ReplaceText {
+                epoch: Epoch(2),
+                text: "b".into(),
+            },
+            Effect::AskOutsideEdit(Question {
+                epoch: Epoch(3),
+                id: "q1".into(),
+                disk: "what the file holds".into(),
+            }),
+            Effect::Prompt {
+                text: "go".into(),
+                saved: Err("the draft couldn't be saved".into()),
+            },
+            Effect::Offer("keep this".into()),
+            Effect::ReplaceRange {
+                epoch: Epoch(4),
+                revision: 7,
+                range: 2..5,
+                text: "x".into(),
+            },
+            Effect::ReplaceAll {
+                epoch: Epoch(5),
+                revision: 8,
+                text: "y".into(),
+            },
+        ];
+        for effect in effects {
+            let json = serde_json::to_value(&effect).unwrap();
+            assert_eq!(
+                serde_json::from_value::<Effect>(json.clone()).unwrap(),
+                effect
+            );
+        }
+        assert_eq!(
+            serde_json::to_value(Effect::Offer("keep this".into())).unwrap(),
+            json!({"Offer": "keep this"})
+        );
+        assert_eq!(
+            serde_json::to_value(Choice::KeepMine).unwrap(),
+            json!("KeepMine")
+        );
     }
 }
