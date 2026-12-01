@@ -13,6 +13,7 @@ pub mod assets;
 pub mod auth;
 pub mod config;
 pub mod http;
+pub mod proto;
 
 use std::sync::Arc;
 
