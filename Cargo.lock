@@ -1523,6 +1523,7 @@ dependencies = [
 name = "draftmux-agent"
 version = "0.1.0"
 dependencies = [
+ "draftmux-core",
  "futures",
  "markup",
 ]

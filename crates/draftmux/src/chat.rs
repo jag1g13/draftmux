@@ -51,12 +51,12 @@ use crate::assets::{
 use crate::bounce::{Bounce, ListBounce};
 use crate::chat_model::{self, ChatModel};
 use crate::chrome::shadow;
-use crate::edit_changes::{self, EditChange, EditHunk};
 use crate::markup_view::{self, MarkupStyle, SelectBody};
 use crate::profiles::ProfileCatalog;
 use crate::scrollbar::{ScrollbarState, Source, scrollbar};
 use crate::selectable::{self, Scroller, TextSelection};
 use crate::theme::{self, MONO, Palette, Theme};
+use draftmux_agent::edit_changes::{self, EditChange, EditHunk};
 
 actions!(chat, [Send, Stop, CompactSession]);
 
