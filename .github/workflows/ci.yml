@@ -18,23 +18,8 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  macos:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: just,cargo-machete
-      - run: cargo fmt --all -- --check
-      - run: cargo machete
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings -D clippy::all
-      - run: cargo check --locked -p draftmux --features capture
-      - run: cargo test --locked --workspace
-      - run: just test-scripts
-
+  # Windows and macOS are temporarily disabled to keep fork CI fast. The Linux
+  # job carries the format, dependency, script, clippy, and test checks.
   linux:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -49,22 +34,15 @@ jobs:
             libvulkan-dev libzstd-dev zsh
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-machete
+      - run: cargo fmt --all -- --check
+      - run: cargo machete
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings -D clippy::all
+      - run: cargo check --locked -p draftmux --features capture
       - run: cargo test --locked --workspace
-
-  windows:
-    runs-on: windows-2025
-    timeout-minutes: 60
-    steps:
-      # Git for Windows checks out text files with CRLF line endings, which
-      # tests reading repository files don't expect.
-      - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings -D clippy::all
-      # Reports every crate's failures, not just the first's.
-      - run: cargo test --locked --workspace --no-fail-fast
+      - run: just test-scripts
 
   lint:
     runs-on: ubuntu-24.04
