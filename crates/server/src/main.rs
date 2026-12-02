@@ -70,7 +70,13 @@ async fn main() -> Result<()> {
         eprintln!("draftmux-server on {url}");
     }
 
-    let server = Arc::new(Server::new(config, Arc::new(auth::Auth::new(info.token))));
+    let drafts = config.drafts()?;
+    std::fs::create_dir_all(&drafts).with_context(|| format!("creating {}", drafts.display()))?;
+    let server = Arc::new(Server::new(
+        config,
+        Arc::new(auth::Auth::new(info.token)),
+        draftmux_storage::Store::new(drafts),
+    ));
     axum::serve(listener, http::router(server.clone()))
         .with_graceful_shutdown(shutdown())
         .await
