@@ -33,6 +33,7 @@ pub fn router(server: Arc<Server>) -> Router {
 
     Router::new()
         .route("/healthz", get(healthz))
+        .route("/ws", get(crate::ws::handle))
         .nest("/api", api)
         .merge(assets::router())
         .with_state(server)
@@ -87,7 +88,11 @@ mod tests {
             bind: SocketAddr::from(([127, 0, 0, 1], 7433)),
             assets: std::env::temp_dir(),
         };
-        Arc::new(Server::new(config, Arc::new(Auth::new("aabb".into()))))
+        Arc::new(Server::new(
+            config,
+            Arc::new(Auth::new("aabb".into())),
+            draftmux_storage::Store::new(std::env::temp_dir()),
+        ))
     }
 
     async fn body(response: Response) -> String {
@@ -150,7 +155,11 @@ mod tests {
             bind: SocketAddr::from(([127, 0, 0, 1], 7433)),
             assets: dir.path().to_path_buf(),
         };
-        let server = Arc::new(Server::new(config, Arc::new(Auth::new("aabb".into()))));
+        let server = Arc::new(Server::new(
+            config,
+            Arc::new(Auth::new("aabb".into())),
+            draftmux_storage::Store::new(dir.path()),
+        ));
         let response = get(&router(server), "/some/route", None).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
         assert!(body(response).await.contains("npm run build"));
@@ -170,6 +179,7 @@ mod tests {
         let router = router(Arc::new(Server::new(
             config,
             Arc::new(Auth::new("aabb".into())),
+            draftmux_storage::Store::new(dir.path()),
         )));
 
         let page = get(&router, "/", None).await;
